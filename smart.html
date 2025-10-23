@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Farmly Smart Farming Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #fdf6e3;
+      color: #3e3e3e;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #4b8b3b;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .question {
+      background-color: #fffbe6;
+      border: 2px solid #c2b280;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+    }
+
+    h3 {
+      color: #6b4f1d;
+    }
+
+    button {
+      background-color: #a3c586;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px 0;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #8bb36d;
+    }
+
+    .feedback {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .feedback.correct {
+      color: #4b8b3b;
+    }
+
+    .feedback.incorrect {
+      color: #d9534f;
+    }
+
+    #result {
+      background-color: #e6f4ea;
+      border: 2px solid #4b8b3b;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    #restart-btn {
+      background-color: #6b4f1d;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      margin-top: 15px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #restart-btn:hover {
+      background-color: #8b6f3d;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌾 Farmly Smart Farming Quiz</h1>
+  <div id="quiz"></div>
+  <div id="result"></div>
+
+  <script>
+    const quizData = [
+      {
+        level: 1,
+        problem: "Dry Soil in Mid-Season",
+        question: "Crops are wilting from lack of water. What should you do?",
+        options: ["Traditional irrigation", "Smart irrigation with moisture sensors", "Water manually with buckets"],
+        correct: 1,
+        feedback: "Smart irrigation automates water delivery based on real-time soil moisture."
+      },
+      {
+        level: 2,
+        problem: "Pests Damaging Crops",
+        question: "Pest outbreak spotted in corn field. What should you do?",
+        options: ["Use pesticide randomly", "Use drone with pest detection AI", "Wait for natural predators"],
+        correct: 1,
+        feedback: "Drones with imaging and AI detect pest hotspots accurately."
+      },
+      {
+        level: 3,
+        problem: "Crop Disease Detected",
+        question: "Leaves have unusual discoloration. What should you do?",
+        options: ["Spray all crops", "Use drone with AI for disease detection", "Cut off infected plants"],
+        correct: 1,
+        feedback: "AI-powered drones identify infected plants for targeted treatment."
+      },
+      {
+        level: 4,
+        problem: "Labour Shortage",
+        question: "Not enough workers to harvest. What should you do?",
+        options: ["Wait until more people are available", "Use autonomous harvesting robots", "Let crops over-ripen"],
+        correct: 1,
+        feedback: "Agricultural robots automate harvesting tasks efficiently."
+      },
+      {
+        level: 5,
+        problem: "Unknown Soil Quality",
+        question: "Crops not growing well, unsure of soil status. What should you do?",
+        options: ["Add random fertilizer", "Use soil testing kits with IoT sensors", "Replant everything"],
+        correct: 1,
+        feedback: "Smart soil sensors detect pH, moisture, and nutrient level."
+      },
+      {
+        level: 6,
+        problem: "Unexplained Weight Loss in Cattle",
+        question: "Several cows are losing weight. What should you do?",
+        options: ["Increase feed blindly", "Use wearable health monitoring sensors", "Ignore it for now"],
+        correct: 1,
+        feedback: "Wearable sensors track individual animal health, helping detect issues early."
+      },
+      {
+        level: 7,
+        problem: "Poor Grazing Efficiency",
+        question: "Some areas are overgrazed, others underused. What should you do?",
+        options: ["Rotate manually every week", "Use GPS collars and smart fencing", "Let them roam freely"],
+        correct: 1,
+        feedback: "GPS and virtual fencing direct livestock to optimal grazing zones."
+      },
+      {
+        level: 8,
+        problem: "Inconsistent Milk Production",
+        question: "Milk yield varies drastically between cows. What should you do?",
+        options: ["Feed all cows the same", "Use smart milking systems with data tracking", "Replace low-yield cows"],
+        correct: 1,
+        feedback: "Automated milking systems track each cow’s output to optimize nutrition and care."
+      },
+      {
+        level: 9,
+        problem: "Livestock Theft at Night",
+        question: "Animals are going missing. What should you do?",
+        options: ["Install a physical fence", "Use drone surveillance with GPS tracking", "Hire security guards"],
+        correct: 1,
+        feedback: "Smart surveillance + GPS collars deter and track theft."
+      },
+      {
+        level: 10,
+        problem: "Sudden Deaths in Herd",
+        question: "Animals are dying without warning. What should you do?",
+        options: ["Investigate randomly", "Use biosecurity sensors and smart diagnostics", "Replace the animals"],
+        correct: 1,
+        feedback: "Sensors detect pathogens and risk factors early."
+      }
+    ];
+
+    const quizContainer = document.getElementById("quiz");
+    const resultContainer = document.getElementById("result");
+    let score = 0;
+    let answered = Array(quizData.length).fill(false);
+
+    quizData.forEach((q, index) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.innerHTML = `
+        <h3>Level ${q.level}: ${q.problem}</h3>
+        <p>${q.question}</p>
+        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})">${opt}</button>`).join("<br>")}
+        <p id="feedback-${index}" class="feedback"></p>
+      `;
+      quizContainer.appendChild(div);
+    });
+
+    function checkAnswer(qIndex, selected) {
+      const question = quizData[qIndex];
+      const feedbackEl = document.getElementById(`feedback-${qIndex}`);
+
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      if (selected === question.correct) {
+        feedbackEl.textContent = "✅ Correct! " + question.feedback;
+        feedbackEl.className = "feedback correct";
+        score++;
+      } else {
+        feedbackEl.textContent = "❌ Try again.";
+        feedbackEl.className = "feedback incorrect";
+      }
+
+      if (answered.every(a => a)) {
+        showFinalScore();
+      }
+    }
+
+    function showFinalScore() {
+      resultContainer.innerHTML = `
+        <h2>🎉 Quiz Complete!</h2>
+        <p>You scored <strong>${score} out of ${quizData.length}</strong>.</p>
+        <p>${score >= 8 ? "🌟 Excellent farming instincts!" : score >= 5 ? "👍 Good job! Keep learning." : "🌱 Room to grow—try again!"}</p>
+        <button id="restart-btn" onclick="restartQuiz()">🔄 Restart Quiz</button>
+      `;
+    }
+
+    function restartQuiz() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>

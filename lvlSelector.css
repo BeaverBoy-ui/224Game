@@ -1,0 +1,24 @@
+﻿body {
+}
+
+#btn{
+    background-color:azure;
+    color:black;
+
+}
+.container{
+    width: 250px;
+    height:100px;
+    display:block;
+    text-align:center;
+    padding:10px 5px 10px 5px;
+    color: white;
+    border:2px solid black;
+    margin:5px 2px 5px 2px;
+    background-color: darkcyan;
+    cursor: pointer;
+    
+}
+.container:hover{
+    background-color:cyan;
+}
